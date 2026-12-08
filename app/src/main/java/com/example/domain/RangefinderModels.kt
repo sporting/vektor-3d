@@ -174,6 +174,13 @@ data class LiveHeightTracking(
     val heightAccuracy: AccuracyEstimate
 )
 
+data class ProjectedScreenPoint(
+    val u: Double,
+    val v: Double,
+    val isOnScreen: Boolean,
+    val isInFront: Boolean
+)
+
 data class SinglePointResult(
     val horizontalDistanceMeters: Double,
     val slantDistanceMeters: Double,
@@ -182,7 +189,9 @@ data class SinglePointResult(
     val span3DMeters: Double,
     val totalVerticalAngleDeg: Double,
     val basePitchDeg: Double,
+    val baseYawDeg: Double = 0.0,
     val topPitchDeg: Double,
+    val topYawDeg: Double = 0.0,
     val distanceAccuracy: AccuracyEstimate,
     val heightAccuracy: AccuracyEstimate
 )
@@ -195,6 +204,10 @@ data class TwoPoint3DResult(
     val yawDeltaDeg: Double,
     val pointADistanceMeters: Double,
     val pointBDistanceMeters: Double,
+    val pitchADeg: Double = 0.0,
+    val yawADeg: Double = 0.0,
+    val pitchBDeg: Double = 0.0,
+    val yawBDeg: Double = 0.0,
     val accuracy: AccuracyEstimate
 )
 

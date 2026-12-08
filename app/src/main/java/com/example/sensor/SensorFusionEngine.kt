@@ -33,8 +33,13 @@ class SensorFusionEngine(private val context: Context) : SensorEventListener {
     private var pitchZeroOffsetDeg: Double = 0.0
 
     private var isRunning = false
-    private var usingRotationVector = false
-    private var hasGameRotationVector = false
+    private var compassNeeded = false
+    private var activePrimarySensorType: Int = -1
+    private var cachedDisplayRotation: Int = Surface.ROTATION_0
+    private var lastEmitNanos: Long = 0L
+    private var lastEmittedPitchDeg: Double = Double.NaN
+    private var lastEmittedYawDeg: Double = Double.NaN
+    private var lastEmittedRollDeg: Double = Double.NaN
 
     private val gravity = FloatArray(3)
     private val geomagnetic = FloatArray(3)
@@ -43,48 +48,60 @@ class SensorFusionEngine(private val context: Context) : SensorEventListener {
 
     private val rawMatrix = FloatArray(9)
     private val remappedMatrix = FloatArray(9)
-    private val gameRawMatrix = FloatArray(9)
-    private val gameRemappedMatrix = FloatArray(9)
-
     private var filteredMatrix: FloatArray? = null
-    private var latestGameYawDeg: Double? = null
 
     private val pitchHistoryLock = Any()
-    private val recentPitches = ArrayDeque<Double>(24)
-    private val recentSamples = ArrayDeque<OrientationSample>(32)
+    private val recentPitches = ArrayDeque<Double>(16)
+    private val recentSamples = ArrayDeque<OrientationSample>(24)
 
     fun setPitchZeroOffset(offsetDeg: Double) {
         pitchZeroOffsetDeg = offsetDeg
     }
 
+    /**
+     * Switches between low-power 6-DOF GAME_ROTATION_VECTOR (zero magnetometer power & drift-free
+     * relative yaw for rangefinding) and 9-DOF ROTATION_VECTOR (compass azimuth for Inclinometer).
+     */
+    fun setCompassNeeded(needed: Boolean) {
+        if (compassNeeded == needed) return
+        compassNeeded = needed
+        if (isRunning) {
+            stop()
+            start()
+        }
+    }
+
     fun start() {
         if (isRunning) return
         isRunning = true
+        cachedDisplayRotation = queryDisplayRotation()
+        lastEmitNanos = 0L
 
-        val rotationVector = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         val gameRotationVector = sensorManager.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
+        val rotationVector = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
 
-        if (rotationVector != null) {
-            usingRotationVector = true
-            sensorManager.registerListener(this, rotationVector, SensorManager.SENSOR_DELAY_GAME)
-            if (gameRotationVector != null) {
-                hasGameRotationVector = true
-                sensorManager.registerListener(this, gameRotationVector, SensorManager.SENSOR_DELAY_GAME)
-            }
-        } else if (gameRotationVector != null) {
-            usingRotationVector = true
-            hasGameRotationVector = true
-            sensorManager.registerListener(this, gameRotationVector, SensorManager.SENSOR_DELAY_GAME)
+        // ~30Hz hardware sampling (33.3ms) — 3x–6x fewer wakeups than SENSOR_DELAY_GAME
+        val targetPeriodUs = 33_333
+
+        val chosenFusion = if (compassNeeded) {
+            rotationVector ?: gameRotationVector
         } else {
-            usingRotationVector = false
+            gameRotationVector ?: rotationVector
+        }
+
+        if (chosenFusion != null) {
+            activePrimarySensorType = chosenFusion.type
+            sensorManager.registerListener(this, chosenFusion, targetPeriodUs)
+        } else {
+            activePrimarySensorType = -1
             val grav = sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY)
                 ?: sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
             val mag = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
             if (grav != null) {
-                sensorManager.registerListener(this, grav, SensorManager.SENSOR_DELAY_GAME)
+                sensorManager.registerListener(this, grav, targetPeriodUs)
             }
             if (mag != null) {
-                sensorManager.registerListener(this, mag, SensorManager.SENSOR_DELAY_GAME)
+                sensorManager.registerListener(this, mag, targetPeriodUs)
             }
             if (grav == null) {
                 _orientation.value = _orientation.value.copy(hasHardwareSensor = false)
@@ -95,6 +112,7 @@ class SensorFusionEngine(private val context: Context) : SensorEventListener {
     fun stop() {
         if (!isRunning) return
         isRunning = false
+        activePrimarySensorType = -1
         sensorManager.unregisterListener(this)
     }
 
@@ -119,7 +137,6 @@ class SensorFusionEngine(private val context: Context) : SensorEventListener {
         val sinP = kotlin.math.sin(p)
         val cosY = kotlin.math.cos(y)
         val sinY = kotlin.math.sin(y)
-        // Build clean rotation matrix R where -Z maps to (sinY*cosP, cosY*cosP, sinP)
         val matrix = floatArrayOf(
             cosY.toFloat(), (-sinY * sinP).toFloat(), (-sinY * cosP).toFloat(),
             (-sinY).toFloat(), (-cosY * sinP).toFloat(), (-cosY * cosP).toFloat(),
@@ -140,27 +157,15 @@ class SensorFusionEngine(private val context: Context) : SensorEventListener {
         )
         synchronized(pitchHistoryLock) {
             recentSamples.addLast(sample)
-            if (recentSamples.size > 30) recentSamples.removeFirst()
+            if (recentSamples.size > 24) recentSamples.removeFirst()
         }
         _orientation.value = sample
     }
 
     override fun onSensorChanged(event: SensorEvent) {
         when (event.sensor.type) {
-            Sensor.TYPE_GAME_ROTATION_VECTOR -> {
-                SensorManager.getRotationMatrixFromVector(gameRawMatrix, event.values)
-                remapForDisplay(gameRawMatrix, gameRemappedMatrix)
-                val extracted = RangefinderMath.extractOrientationFromRotationMatrix(
-                    gameRemappedMatrix,
-                    pitchZeroOffsetDeg
-                )
-                latestGameYawDeg = extracted.azimuthDeg
-                // If GAME_ROTATION_VECTOR is the primary sensor (no magnetometer), publish directly
-                if (sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) == null) {
-                    processRemappedMatrix(gameRemappedMatrix, event.timestamp)
-                }
-            }
-            Sensor.TYPE_ROTATION_VECTOR -> {
+            Sensor.TYPE_GAME_ROTATION_VECTOR, Sensor.TYPE_ROTATION_VECTOR -> {
+                if (event.sensor.type != activePrimarySensorType) return
                 SensorManager.getRotationMatrixFromVector(rawMatrix, event.values)
                 remapForDisplay(rawMatrix, remappedMatrix)
                 processRemappedMatrix(remappedMatrix, event.timestamp)
@@ -193,6 +198,7 @@ class SensorFusionEngine(private val context: Context) : SensorEventListener {
         val smoothed: FloatArray
         if (current == null) {
             smoothed = matrix.copyOf()
+            filteredMatrix = smoothed
         } else {
             // Adaptive Kalman-inspired alpha: strong damping when steady, fast tracking when panning
             var maxDiff = 0f
@@ -201,35 +207,33 @@ class SensorFusionEngine(private val context: Context) : SensorEventListener {
                 if (d > maxDiff) maxDiff = d
             }
             val alpha = when {
-                maxDiff > 0.08f -> 0.55f
-                maxDiff > 0.025f -> 0.30f
-                else -> 0.14f
+                maxDiff > 0.08f -> 0.58f
+                maxDiff > 0.025f -> 0.34f
+                else -> 0.16f
             }
-            smoothed = FloatArray(9) { i ->
-                current[i] + alpha * (matrix[i] - current[i])
+            for (i in 0..8) {
+                current[i] = current[i] + alpha * (matrix[i] - current[i])
             }
+            smoothed = current
         }
-        filteredMatrix = smoothed
 
         val extracted = RangefinderMath.extractOrientationFromRotationMatrix(
             smoothed,
             pitchZeroOffsetDeg
         )
-        val relYaw = latestGameYawDeg ?: extracted.azimuthDeg
 
-        val jitterDeg: Double
         val sample: OrientationSample
         synchronized(pitchHistoryLock) {
             recentPitches.addLast(extracted.pitchDeg)
-            if (recentPitches.size > 20) recentPitches.removeFirst()
-            jitterDeg = RangefinderMath.computeAngularJitterDeg(recentPitches.toList())
+            if (recentPitches.size > 14) recentPitches.removeFirst()
+            val jitterDeg = RangefinderMath.computeAngularJitterDeg(recentPitches.toList())
             val stability = RangefinderMath.classifyStability(jitterDeg)
 
             sample = OrientationSample(
                 pitchDeg = extracted.pitchDeg,
                 rollDeg = extracted.rollDeg,
                 azimuthDeg = extracted.azimuthDeg,
-                relativeYawDeg = relYaw,
+                relativeYawDeg = extracted.azimuthDeg,
                 opticalAxisWorld = extracted.opticalAxisWorld,
                 rotationMatrix = smoothed.copyOf(),
                 stabilityJitterDeg = jitterDeg,
@@ -238,15 +242,28 @@ class SensorFusionEngine(private val context: Context) : SensorEventListener {
                 timestampNanos = timestampNanos
             )
             recentSamples.addLast(sample)
-            if (recentSamples.size > 30) recentSamples.removeFirst()
+            if (recentSamples.size > 24) recentSamples.removeFirst()
         }
 
-        _orientation.value = sample
+        // Adaptive UI StateFlow throttling: ~24Hz when moving, ~12Hz when steady -> slashes Compose recompositions
+        val elapsedMs = (timestampNanos - lastEmitNanos) / 1_000_000L
+        val movedEnough = lastEmittedPitchDeg.isNaN() ||
+            abs(sample.pitchDeg - lastEmittedPitchDeg) >= 0.06 ||
+            abs(sample.rollDeg - lastEmittedRollDeg) >= 0.08 ||
+            abs(RangefinderMath.shortestAngleDeltaDeg(lastEmittedYawDeg, sample.relativeYawDeg)) >= 0.08
+        val minIntervalMs = if (movedEnough) 40L else 85L
+
+        if (lastEmitNanos == 0L || elapsedMs >= minIntervalMs) {
+            lastEmitNanos = timestampNanos
+            lastEmittedPitchDeg = sample.pitchDeg
+            lastEmittedYawDeg = sample.relativeYawDeg
+            lastEmittedRollDeg = sample.rollDeg
+            _orientation.value = sample
+        }
     }
 
     private fun remapForDisplay(inMatrix: FloatArray, outMatrix: FloatArray) {
-        val rotation = getDisplayRotation()
-        when (rotation) {
+        when (cachedDisplayRotation) {
             Surface.ROTATION_90 -> SensorManager.remapCoordinateSystem(
                 inMatrix, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, outMatrix
             )
@@ -261,10 +278,11 @@ class SensorFusionEngine(private val context: Context) : SensorEventListener {
     }
 
     @Suppress("DEPRECATION")
-    private fun getDisplayRotation(): Int {
+    private fun queryDisplayRotation(): Int {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                context.display?.rotation ?: Surface.ROTATION_0
+                val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+                wm?.defaultDisplay?.rotation ?: Surface.ROTATION_0
             } else {
                 val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
                 wm?.defaultDisplay?.rotation ?: Surface.ROTATION_0

@@ -275,4 +275,59 @@ class RangefinderMathTest {
         val withOffset = RangefinderMath.extractOrientationFromRotationMatrix(matrix, pitchZeroOffsetDeg = -1.5)
         assertEquals(-28.5, withOffset.pitchDeg, 0.05)
     }
+
+    @Test
+    fun projectWorldAnglesToScreen_tracksBaseAndLateralAnchorsAccurately() {
+        val intrinsics = CameraIntrinsics(horizontalFovDeg = 50.0, verticalFovDeg = 64.0, zoomRatio = 1.0f)
+
+        // Same angle -> exact center of screen (0.5, 0.5)
+        val center = RangefinderMath.projectWorldAnglesToScreen(
+            anchorPitchDeg = -25.0,
+            anchorYawDeg = 10.0,
+            livePitchDeg = -25.0,
+            liveYawDeg = 10.0,
+            liveRollDeg = 0.0,
+            intrinsics = intrinsics
+        )
+        assertTrue(center.isOnScreen)
+        assertEquals(0.5, center.u, 0.005)
+        assertEquals(0.5, center.v, 0.005)
+
+        // Tilt camera UP from -25° to -5° -> locked base shifts down toward bottom of screen (v > 0.5)
+        val baseDown = RangefinderMath.projectWorldAnglesToScreen(
+            anchorPitchDeg = -25.0,
+            anchorYawDeg = 0.0,
+            livePitchDeg = -5.0,
+            liveYawDeg = 0.0,
+            liveRollDeg = 0.0,
+            intrinsics = intrinsics
+        )
+        assertTrue(baseDown.isOnScreen)
+        assertEquals(0.5, baseDown.u, 0.01)
+        assertTrue("Locked base should project below center", baseDown.v > 0.75)
+
+        // Pan camera RIGHT by +15° -> locked Point A shifts LEFT (u < 0.5)
+        val pointALeft = RangefinderMath.projectWorldAnglesToScreen(
+            anchorPitchDeg = -10.0,
+            anchorYawDeg = 0.0,
+            livePitchDeg = -10.0,
+            liveYawDeg = 15.0,
+            liveRollDeg = 0.0,
+            intrinsics = intrinsics
+        )
+        assertTrue(pointALeft.isOnScreen)
+        assertTrue("Locked point A should project left of center", pointALeft.u < 0.28)
+
+        // Far off-screen anchor (> 60° away) -> cleanly clamped to border with isOnScreen = false
+        val offScreen = RangefinderMath.projectWorldAnglesToScreen(
+            anchorPitchDeg = -45.0,
+            anchorYawDeg = 0.0,
+            livePitchDeg = 30.0,
+            liveYawDeg = 0.0,
+            liveRollDeg = 0.0,
+            intrinsics = intrinsics
+        )
+        assertTrue(!offScreen.isOnScreen)
+        assertTrue(offScreen.v >= 0.90)
+    }
 }

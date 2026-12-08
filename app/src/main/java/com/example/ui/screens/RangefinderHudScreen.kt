@@ -46,6 +46,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -60,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +81,7 @@ import com.example.domain.TwoPointSubMode
 import com.example.ui.components.CalibrationSheet
 import com.example.ui.components.CameraViewfinder
 import com.example.ui.components.FreezeDragOverlay
+import com.example.ui.components.HudLaserLineOverlay
 import com.example.ui.components.InclinometerDialView
 import com.example.ui.components.OpticalReticleOverlay
 import com.example.ui.components.PostureGuideSheet
@@ -132,6 +135,8 @@ fun RangefinderHudScreen(
     val countdownState by viewModel.countdownState.collectAsStateWithLifecycle()
     val liveGround by viewModel.liveGroundReading.collectAsStateWithLifecycle()
     val liveHeight by viewModel.liveHeightTracking.collectAsStateWithLifecycle()
+    val liveTwoPointPreview by viewModel.liveTwoPointPreview.collectAsStateWithLifecycle()
+    val intrinsics by viewModel.intrinsics.collectAsStateWithLifecycle()
     val zoomRatio by viewModel.zoomRatio.collectAsStateWithLifecycle()
     val torchEnabled by viewModel.torchEnabled.collectAsStateWithLifecycle()
     val freezeSession by viewModel.freezeSession.collectAsStateWithLifecycle()
@@ -151,6 +156,24 @@ fun RangefinderHudScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
+    val view = LocalView.current
+
+    // Keep screen awake during active measurement (released automatically on History or pause)
+    val keepScreenAwake = !showHistory
+    DisposableEffect(view, keepScreenAwake) {
+        view.keepScreenOn = keepScreenAwake
+        onDispose {
+            view.keepScreenOn = false
+        }
+    }
+
+    // Pause IMU sensors while viewing History Vault to save battery
+    DisposableEffect(showHistory) {
+        viewModel.setUiOverlayPausingSensors(showHistory)
+        onDispose {
+            viewModel.setUiOverlayPausingSensors(false)
+        }
+    }
 
     // Collect one-shot HUD events (haptic strictly AFTER quiet sampling finishes!)
     LaunchedEffect(Unit) {
@@ -185,18 +208,19 @@ fun RangefinderHudScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(CarbonVoid)) {
-        // 1. Full-Bleed CameraX Live Viewfinder (or 3D Sensor Radar Grid)
+        // 1. Low-power CameraX Live Viewfinder (auto-pauses when Freeze & Drag 3D is open)
         CameraViewfinder(
             hasCameraPermission = hasCameraPermission,
+            isActive = freezeSession == null && !showHistory,
             zoomRatio = zoomRatio,
             torchEnabled = torchEnabled,
-            pitchDeg = orientation.pitchDeg,
-            rollDeg = orientation.rollDeg,
+            pitchDegProvider = { viewModel.orientation.value.pitchDeg },
+            rollDegProvider = { viewModel.orientation.value.rollDeg },
             onBitmapProviderReady = { bitmapProvider = it },
             modifier = Modifier.fillMaxSize()
         )
 
-        // 2. Center Optical Instrument Layer (Reticle OR Swiss Circular Inclinometer)
+        // 2. Center Optical Instrument Layer (Reticle + World-Anchored Laser Lines OR Inclinometer)
         if (activeMode == MeasurementMode.INCLINOMETER) {
             InclinometerDialView(
                 orientation = orientation,
@@ -206,13 +230,113 @@ fun RangefinderHudScreen(
                 onSaveClick = { showSaveDialog = true }
             )
         } else {
+            val laserLineOverlay: HudLaserLineOverlay? = when (activeMode) {
+                MeasurementMode.SINGLE_POINT -> when (val phase = singlePhase) {
+                    is SinglePointPhase.BaseLocked -> {
+                        val startPt = RangefinderMath.projectWorldAnglesToScreen(
+                            anchorPitchDeg = phase.basePitchDeg,
+                            anchorYawDeg = phase.baseYawDeg,
+                            livePitchDeg = orientation.pitchDeg,
+                            liveYawDeg = orientation.relativeYawDeg,
+                            liveRollDeg = orientation.rollDeg,
+                            intrinsics = intrinsics
+                        )
+                        HudLaserLineOverlay(
+                            startAnchor = startPt,
+                            startLabel = "A",
+                            endAnchor = null,
+                            showRightAngleGuides = true
+                        )
+                    }
+                    is SinglePointPhase.Completed -> {
+                        val r = phase.result
+                        val startPt = RangefinderMath.projectWorldAnglesToScreen(
+                            anchorPitchDeg = r.basePitchDeg,
+                            anchorYawDeg = r.baseYawDeg,
+                            livePitchDeg = orientation.pitchDeg,
+                            liveYawDeg = orientation.relativeYawDeg,
+                            liveRollDeg = orientation.rollDeg,
+                            intrinsics = intrinsics
+                        )
+                        val endPt = RangefinderMath.projectWorldAnglesToScreen(
+                            anchorPitchDeg = r.topPitchDeg,
+                            anchorYawDeg = r.topYawDeg,
+                            livePitchDeg = orientation.pitchDeg,
+                            liveYawDeg = orientation.relativeYawDeg,
+                            liveRollDeg = orientation.rollDeg,
+                            intrinsics = intrinsics
+                        )
+                        val (hV, hU) = RangefinderMath.formatDistance(r.objectHeightMeters, prefs.unitSystem)
+                        HudLaserLineOverlay(
+                            startAnchor = startPt,
+                            startLabel = "A",
+                            endAnchor = endPt,
+                            endLabel = "B",
+                            showRightAngleGuides = true,
+                            midpointLabel = "$hV $hU"
+                        )
+                    }
+                    else -> null
+                }
+                MeasurementMode.TWO_POINT_3D -> when (val phase = twoPointPhase) {
+                    is TwoPointPhase.AimingPointB -> {
+                        val startPt = RangefinderMath.projectWorldAnglesToScreen(
+                            anchorPitchDeg = phase.pitchADeg,
+                            anchorYawDeg = phase.yawADeg,
+                            livePitchDeg = orientation.pitchDeg,
+                            liveYawDeg = orientation.relativeYawDeg,
+                            liveRollDeg = orientation.rollDeg,
+                            intrinsics = intrinsics
+                        )
+                        HudLaserLineOverlay(
+                            startAnchor = startPt,
+                            startLabel = "A",
+                            endAnchor = null,
+                            showRightAngleGuides = twoPointSubMode == TwoPointSubMode.VERTICAL_FACADE
+                        )
+                    }
+                    is TwoPointPhase.Completed -> {
+                        val r = phase.result
+                        val startPt = RangefinderMath.projectWorldAnglesToScreen(
+                            anchorPitchDeg = r.pitchADeg,
+                            anchorYawDeg = r.yawADeg,
+                            livePitchDeg = orientation.pitchDeg,
+                            liveYawDeg = orientation.relativeYawDeg,
+                            liveRollDeg = orientation.rollDeg,
+                            intrinsics = intrinsics
+                        )
+                        val endPt = RangefinderMath.projectWorldAnglesToScreen(
+                            anchorPitchDeg = r.pitchBDeg,
+                            anchorYawDeg = r.yawBDeg,
+                            livePitchDeg = orientation.pitchDeg,
+                            liveYawDeg = orientation.relativeYawDeg,
+                            liveRollDeg = orientation.rollDeg,
+                            intrinsics = intrinsics
+                        )
+                        val (sV, sU) = RangefinderMath.formatDistance(r.distance3DMeters, prefs.unitSystem)
+                        HudLaserLineOverlay(
+                            startAnchor = startPt,
+                            startLabel = "A",
+                            endAnchor = endPt,
+                            endLabel = "B",
+                            showRightAngleGuides = r.subMode == TwoPointSubMode.VERTICAL_FACADE,
+                            midpointLabel = "$sV $sU"
+                        )
+                    }
+                    else -> null
+                }
+                else -> null
+            }
+
             OpticalReticleOverlay(
                 orientation = orientation,
                 countdownState = countdownState,
                 liveGroundReading = if (activeMode == MeasurementMode.SINGLE_POINT && singlePhase is SinglePointPhase.AimingBase) liveGround
-                else if (activeMode == MeasurementMode.TWO_POINT_3D && (twoPointPhase is TwoPointPhase.AimingRefBase || (twoPointSubMode == TwoPointSubMode.GROUND_PLANE && twoPointPhase !is TwoPointPhase.Completed))) liveGround
+                else if (activeMode == MeasurementMode.TWO_POINT_3D && (twoPointPhase is TwoPointPhase.AimingRefBase || (twoPointSubMode == TwoPointSubMode.GROUND_PLANE && twoPointPhase is TwoPointPhase.AimingPointA))) liveGround
                 else null,
                 liveHeightTracking = liveHeight,
+                liveTwoPointPreview = liveTwoPointPreview,
+                laserLineOverlay = laserLineOverlay,
                 unitSystem = prefs.unitSystem,
                 isBaseLocked = singlePhase is SinglePointPhase.BaseLocked
             )
@@ -238,6 +362,7 @@ fun RangefinderHudScreen(
                         singlePhase is SinglePointPhase.Completed -> (singlePhase as SinglePointPhase.Completed).result.heightAccuracy
                         liveHeight != null -> liveHeight!!.heightAccuracy
                         twoPointPhase is TwoPointPhase.Completed -> (twoPointPhase as TwoPointPhase.Completed).result.accuracy
+                        liveTwoPointPreview != null -> liveTwoPointPreview!!.accuracy
                         else -> liveGround?.accuracy
                     }
 
@@ -247,6 +372,7 @@ fun RangefinderHudScreen(
                         twoPointPhase = twoPointPhase,
                         liveGround = liveGround,
                         liveHeight = liveHeight,
+                        liveTwoPointPreview = liveTwoPointPreview,
                         pitchDeg = orientation.pitchDeg,
                         stabilityLevel = orientation.stabilityLevel,
                         accuracy = activeAccuracy,
@@ -645,10 +771,7 @@ fun RangefinderHudScreen(
                 unitSystem = prefs.unitSystem,
                 onPointsChanged = viewModel::updateFreezePoints,
                 onToggleGroundMode = viewModel::setFreezeGroundMode,
-                onRetake = {
-                    viewModel.closeFreezeSession()
-                    viewModel.triggerFreezeCapture(bitmapProvider)
-                },
+                onRetake = viewModel::closeFreezeSession,
                 onSaveClick = { showSaveDialog = true },
                 onClose = viewModel::closeFreezeSession
             )
@@ -759,6 +882,7 @@ private fun TelemetryAccuracyIsland(
     twoPointPhase: TwoPointPhase,
     liveGround: com.example.domain.LiveGroundReading?,
     liveHeight: com.example.domain.LiveHeightTracking?,
+    liveTwoPointPreview: com.example.domain.TwoPoint3DResult?,
     pitchDeg: Double,
     stabilityLevel: StabilityLevel,
     accuracy: AccuracyEstimate?,
@@ -791,6 +915,20 @@ private fun TelemetryAccuracyIsland(
         }
         twoPointPhase is TwoPointPhase.Completed -> {
             val r = twoPointPhase.result
+            val (sV, sU) = RangefinderMath.formatDistance(r.distance3DMeters, unitSystem)
+            val (wV, wU) = RangefinderMath.formatDistance(r.horizontalWidthMeters, unitSystem)
+            val (zV, zU) = RangefinderMath.formatDistance(r.verticalDeltaMeters, unitSystem)
+            primaryLabel = stringResource(R.string.label_span_3d)
+            primaryNum = sV
+            primaryUnit = sU
+            secondaryLine = if (r.verticalDeltaMeters > 0.01) {
+                "ΔX $wV$wU · ΔZ $zV$zU"
+            } else {
+                "${stringResource(R.string.label_yaw_delta)} ${String.format(java.util.Locale.US, "%.1f°", r.yawDeltaDeg)}"
+            }
+        }
+        liveTwoPointPreview != null -> {
+            val r = liveTwoPointPreview
             val (sV, sU) = RangefinderMath.formatDistance(r.distance3DMeters, unitSystem)
             val (wV, wU) = RangefinderMath.formatDistance(r.horizontalWidthMeters, unitSystem)
             val (zV, zU) = RangefinderMath.formatDistance(r.verticalDeltaMeters, unitSystem)

@@ -168,6 +168,8 @@ class RangefinderViewModel(application: Application) : AndroidViewModel(applicat
 
     private var captureJob: Job? = null
     private var calibrationJob: Job? = null
+    private var isLifecycleResumed: Boolean = false
+    private var isUiOverlayPausingSensors: Boolean = false
 
     val liveGroundReading: StateFlow<LiveGroundReading?> = combine(
         orientation,
@@ -207,6 +209,50 @@ class RangefinderViewModel(application: Application) : AndroidViewModel(applicat
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    val liveTwoPointPreview: StateFlow<TwoPoint3DResult?> = combine(
+        orientation,
+        preferences,
+        twoPointPhase,
+        twoPointSubMode
+    ) { sample, prefs, phase, subMode ->
+        if (phase is TwoPointPhase.AimingPointB) {
+            val lensH = prefs.effectiveLensHeightMeters
+            if (subMode == TwoPointSubMode.GROUND_PLANE) {
+                RangefinderMath.computeTwoPointGround(
+                    lensHeightMeters = lensH,
+                    pitchADeg = phase.pitchADeg,
+                    yawADeg = phase.yawADeg,
+                    pitchBDeg = sample.pitchDeg,
+                    yawBDeg = sample.relativeYawDeg,
+                    jitterDeg = sample.stabilityJitterDeg,
+                    isHeightCalibrated = prefs.isHeightCalibrated,
+                    isZeroCalibrated = prefs.isZeroCalibrated,
+                    postureMode = prefs.postureMode
+                )
+            } else {
+                val refD = phase.refDistanceMeters ?: return@combine null
+                val refP = phase.refPitchDeg ?: -20.0
+                val refY = phase.refYawDeg ?: phase.yawADeg
+                RangefinderMath.computeTwoPointFacade(
+                    lensHeightMeters = lensH,
+                    refDistanceMeters = refD,
+                    refPitchDeg = refP,
+                    refYawDeg = refY,
+                    pitchADeg = phase.pitchADeg,
+                    yawADeg = phase.yawADeg,
+                    pitchBDeg = sample.pitchDeg,
+                    yawBDeg = sample.relativeYawDeg,
+                    jitterDeg = sample.stabilityJitterDeg,
+                    isHeightCalibrated = prefs.isHeightCalibrated,
+                    isZeroCalibrated = prefs.isZeroCalibrated,
+                    postureMode = prefs.postureMode
+                )
+            }
+        } else {
+            null
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     init {
         viewModelScope.launch {
             preferences.collect { prefs ->
@@ -216,11 +262,30 @@ class RangefinderViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    fun startSensors() = sensorEngine.start()
+    private fun syncSensorRunningState() {
+        val shouldRun = isLifecycleResumed && !isUiOverlayPausingSensors && _freezeSession.value == null
+        if (shouldRun) {
+            sensorEngine.start()
+        } else {
+            sensorEngine.stop()
+        }
+    }
+
+    fun startSensors() {
+        isLifecycleResumed = true
+        syncSensorRunningState()
+    }
 
     fun stopSensors() {
+        isLifecycleResumed = false
         cancelPendingCapture()
-        sensorEngine.stop()
+        syncSensorRunningState()
+    }
+
+    fun setUiOverlayPausingSensors(paused: Boolean) {
+        if (isUiOverlayPausingSensors == paused) return
+        isUiOverlayPausingSensors = paused
+        syncSensorRunningState()
     }
 
     override fun onCleared() {
@@ -232,6 +297,7 @@ class RangefinderViewModel(application: Application) : AndroidViewModel(applicat
         if (_activeMode.value == mode) return
         cancelPendingCapture()
         _activeMode.value = mode
+        sensorEngine.setCompassNeeded(mode == MeasurementMode.INCLINOMETER)
         resetCurrentMeasurement()
     }
 
@@ -350,6 +416,7 @@ class RangefinderViewModel(application: Application) : AndroidViewModel(applicat
                 pointB = defaultB,
                 result = res
             )
+            syncSensorRunningState()
             _events.tryEmit(HudEvent.LockHaptic)
         }
     }
@@ -398,6 +465,7 @@ class RangefinderViewModel(application: Application) : AndroidViewModel(applicat
 
     fun closeFreezeSession() {
         _freezeSession.value = null
+        syncSensorRunningState()
     }
 
     private fun recomputeFreezeIfActive(prefs: UserPreferences) {

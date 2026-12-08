@@ -327,7 +327,9 @@ object RangefinderMath {
             span3DMeters = tracking.live3DSpanMeters,
             totalVerticalAngleDeg = abs(topPitchDeg - basePitchDeg),
             basePitchDeg = basePitchDeg,
+            baseYawDeg = baseYawDeg,
             topPitchDeg = topPitchDeg,
+            topYawDeg = topYawDeg,
             distanceAccuracy = tracking.baseAccuracy,
             heightAccuracy = tracking.heightAccuracy
         )
@@ -376,6 +378,10 @@ object RangefinderMath {
             yawDeltaDeg = yawDeltaDeg,
             pointADistanceMeters = distA,
             pointBDistanceMeters = distB,
+            pitchADeg = pitchADeg,
+            yawADeg = yawADeg,
+            pitchBDeg = pitchBDeg,
+            yawBDeg = yawBDeg,
             accuracy = AccuracyEstimate(combinedErr, relPct, scale, confidence, dominant)
         )
     }
@@ -431,6 +437,10 @@ object RangefinderMath {
             yawDeltaDeg = yawDelta,
             pointADistanceMeters = refDistanceMeters,
             pointBDistanceMeters = refDistanceMeters,
+            pitchADeg = pitchADeg,
+            yawADeg = yawADeg,
+            pitchBDeg = pitchBDeg,
+            yawBDeg = yawBDeg,
             accuracy = AccuracyEstimate(
                 absoluteErrorMeters = combinedErr,
                 relativeErrorPercent = relPct,
@@ -439,6 +449,104 @@ object RangefinderMath {
                 dominantErrorSource = baseAcc.dominantErrorSource
             )
         )
+    }
+
+    /**
+     * Projects a previously locked 3D world ray (anchorPitchDeg, anchorYawDeg) onto normalized
+     * live camera viewport coordinates (u, v in [0, 1]) using exact roll-compensated Camera2
+     * pinhole intrinsics. When the anchor scrolls outside the field of view, returns a clamped
+     * border direction with isOnScreen = false so the laser line smoothly tracks off-screen anchors.
+     */
+    fun projectWorldAnglesToScreen(
+        anchorPitchDeg: Double,
+        anchorYawDeg: Double,
+        livePitchDeg: Double,
+        liveYawDeg: Double,
+        liveRollDeg: Double,
+        intrinsics: CameraIntrinsics
+    ): ProjectedScreenPoint {
+        val ap = Math.toRadians(anchorPitchDeg)
+        val ay = Math.toRadians(anchorYawDeg)
+        val anchorVec = Vec3(
+            x = cos(ap) * sin(ay),
+            y = cos(ap) * cos(ay),
+            z = sin(ap)
+        )
+
+        val lp = Math.toRadians(livePitchDeg)
+        val ly = Math.toRadians(liveYawDeg)
+        val lr = Math.toRadians(liveRollDeg)
+
+        val forward = Vec3(
+            x = cos(lp) * sin(ly),
+            y = cos(lp) * cos(ly),
+            z = sin(lp)
+        )
+        val right0 = Vec3(
+            x = cos(ly),
+            y = -sin(ly),
+            z = 0.0
+        )
+        val up0 = Vec3(
+            x = -sin(lp) * sin(ly),
+            y = -sin(lp) * cos(ly),
+            z = cos(lp)
+        )
+
+        val cosR = cos(lr)
+        val sinR = sin(lr)
+        val right = Vec3(
+            x = right0.x * cosR - up0.x * sinR,
+            y = right0.y * cosR - up0.y * sinR,
+            z = right0.z * cosR - up0.z * sinR
+        )
+        val up = Vec3(
+            x = right0.x * sinR + up0.x * cosR,
+            y = right0.y * sinR + up0.y * cosR,
+            z = right0.z * sinR + up0.z * cosR
+        )
+
+        val camZ = anchorVec.dot(forward)
+        val camX = anchorVec.dot(right)
+        val camY = anchorVec.dot(up)
+
+        val zoom = intrinsics.zoomRatio.toDouble().coerceAtLeast(1.0)
+        val tanHalfH = tan(Math.toRadians(intrinsics.horizontalFovDeg / 2.0)) / zoom
+        val tanHalfV = tan(Math.toRadians(intrinsics.verticalFovDeg / 2.0)) / zoom
+
+        if (camZ > 0.08) {
+            val ndcX = (camX / camZ) / tanHalfH
+            val ndcY = (camY / camZ) / tanHalfV
+            val u = 0.5 + 0.5 * ndcX
+            val v = 0.5 - 0.5 * ndcY
+            val onScreen = u in 0.0..1.0 && v in 0.0..1.0
+            if (onScreen) {
+                return ProjectedScreenPoint(u = u, v = v, isOnScreen = true, isInFront = true)
+            }
+            // Project ray from screen center (0.5, 0.5) cleanly to viewport border
+            val dx = u - 0.5
+            val dy = v - 0.5
+            val maxAxis = max(abs(dx), abs(dy)).coerceAtLeast(1e-6)
+            val scale = 0.46 / maxAxis
+            return ProjectedScreenPoint(
+                u = (0.5 + dx * scale).coerceIn(0.04, 0.96),
+                v = (0.5 + dy * scale).coerceIn(0.04, 0.96),
+                isOnScreen = false,
+                isInFront = true
+            )
+        } else {
+            // Anchor is perpendicular or behind camera: clamp along screen direction
+            val dx = camX
+            val dy = -camY
+            val maxAxis = max(abs(dx), abs(dy)).coerceAtLeast(1e-6)
+            val scale = 0.46 / maxAxis
+            return ProjectedScreenPoint(
+                u = (0.5 + dx * scale).coerceIn(0.04, 0.96),
+                v = (0.5 + dy * scale).coerceIn(0.04, 0.96),
+                isOnScreen = false,
+                isInFront = false
+            )
+        }
     }
 
     /**
