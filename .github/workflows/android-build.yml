@@ -71,33 +71,45 @@ jobs:
 
       - name: Build Signed Release APK (when signing secrets are configured)
         id: build_release
-        if: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
-          if [ -f ./gradlew ]; then
-            ./gradlew :app:assembleRelease --stacktrace
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
+            if [ -f ./gradlew ]; then
+              ./gradlew :app:assembleRelease --stacktrace
+            else
+              gradle :app:assembleRelease --stacktrace
+            fi
+            rm -f my-upload-key.jks
+            echo "built=true" >> "$GITHUB_OUTPUT"
           else
-            gradle :app:assembleRelease --stacktrace
+            echo "Release signing secrets not configured; skipping Release APK build."
+            echo "built=false" >> "$GITHUB_OUTPUT"
           fi
-          rm -f my-upload-key.jks
 
       - name: Upload Release APK Artifact
-        if: ${{ steps.build_release.outcome == 'success' }}
+        if: steps.build_release.outputs.built == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: vektor-3d-release-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
+      - name: Stage APKs for GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          mkdir -p release-apks
+          cp app/build/outputs/apk/debug/*.apk release-apks/vektor-3d-debug.apk
+          if ls app/build/outputs/apk/release/*.apk 1> /dev/null 2>&1; then
+            cp app/build/outputs/apk/release/*.apk release-apks/vektor-3d-release.apk
+          fi
+
       - name: Publish GitHub Release on version tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: |
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/apk/debug/*.apk
+          files: release-apks/*.apk
