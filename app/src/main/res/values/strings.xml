@@ -1,0 +1,178 @@
+<resources>
+    <string name="app_name">Vektor 3D</string>
+    <string name="app_subtitle">3D Optical Rangefinder</string>
+
+    <!-- Modes -->
+    <string name="mode_single_point">Dist &amp; Height</string>
+    <string name="mode_two_point_3d">2-Pt 3D</string>
+    <string name="mode_inclinometer">Level</string>
+    <string name="submode_ground_2pt">Ground 2-Pt</string>
+    <string name="submode_facade_3d">Facade 3D</string>
+
+    <!-- Shutter Trigger Modes -->
+    <string name="shutter_auto">AUTO</string>
+    <string name="shutter_2s">2s</string>
+    <string name="shutter_3s">3s</string>
+    <string name="shutter_5s">5s</string>
+    <string name="shutter_instant">0s</string>
+    <string name="shutter_auto_desc">Auto-lock on steady hold</string>
+    <string name="shutter_delay_desc">Anti-shake countdown (%1$ds)</string>
+    <string name="shutter_instant_desc">Instant lock</string>
+
+    <!-- Posture Modes -->
+    <string name="posture_chest">Chest Stand</string>
+    <string name="posture_eye">Eye Stand</string>
+    <string name="posture_seated">Seated</string>
+    <string name="posture_tripod">Tripod / Custom</string>
+
+    <string name="posture_chest_desc">Stand upright, elbows braced against ribs, hold phone naturally at chest level (Height × 0.80). Most steady for everyday use.</string>
+    <string name="posture_eye_desc">Stand upright, raise phone to eye level (Height × 0.92). Steepens sightline angle to improve long-range accuracy.</string>
+    <string name="posture_seated_desc">Sit upright, hold phone steadily at chest/eye height (Height × 0.62) for indoor desk or room measurements.</string>
+    <string name="posture_tripod_desc">Not limited to standing! Enter exact measured lens-to-ground height (tripod, desk, or custom stance) for maximum precision.</string>
+
+    <!-- Live HUD Coaching & Prompts -->
+    <string name="coach_roll_warning">Level phone horizontally (Tilt %1$.1f°)</string>
+    <string name="coach_aim_down">Aim below horizon onto target base on the ground</string>
+    <string name="coach_counting_down">Hands off &amp; hold steady… %1$.1fs</string>
+    <string name="coach_waiting_steady">Hold steady — auto-locking when jitter settles…</string>
+    <string name="coach_sampling_quiet">Quiet sampling — do not move</string>
+    <string name="coach_single_aim_base">[%1$s] Stand straight, align reticle with target ground base</string>
+    <string name="coach_single_live_height">Base locked (%1$s) · Keep wrist height fixed, sweep up to read live height</string>
+    <string name="coach_single_done">Measurement locked — tap Save or Reset</string>
+    <string name="coach_two_ground_a">[%1$s] Aim at ground Point A and lock</string>
+    <string name="coach_two_ground_b">Point A locked · Pivot smoothly without stepping to aim Point B</string>
+    <string name="coach_two_facade_ref">Step 1: Aim at wall base on the ground to anchor vertical plane</string>
+    <string name="coach_two_facade_a">Wall plane anchored (%1$s) · Aim at Point A on facade</string>
+    <string name="coach_two_facade_b">Point A locked · Sweep to Point B on facade to compute 3D span</string>
+    <string name="coach_two_done">3D span locked — tap Save or Reset</string>
+    <string name="coach_level_ready">Align phone edge or sightline · Green glow at 0° / 45° / 90°</string>
+
+    <!-- Scale-Aware Error Coaching -->
+    <string name="scale_close">Close Object</string>
+    <string name="scale_medium">Medium Space</string>
+    <string name="scale_far">Far Building</string>
+    <string name="conf_high">High Precision</string>
+    <string name="conf_acceptable">Reliable</string>
+    <string name="conf_low">Low Margin</string>
+    <string name="err_tip_close_height">Close-range tip: lens height strongly affects cm accuracy — use Custom Height or Freeze Mode.</string>
+    <string name="err_tip_shallow_angle">Shallow angle (&lt;6°): switch to Eye Stand posture or step closer to shrink error.</string>
+    <string name="err_tip_jitter">Hand tremor detected: use AUTO or 2s timer and brace elbows.</string>
+    <string name="err_tip_optimal">Optimal optical geometry — error well within %1$s tolerance.</string>
+
+    <!-- HUD Labels & Telemetry -->
+    <string name="label_horiz_dist">DIST</string>
+    <string name="label_slant_dist">SLANT</string>
+    <string name="label_height">HEIGHT</string>
+    <string name="label_live_height">LIVE H</string>
+    <string name="label_width">WIDTH</string>
+    <string name="label_lateral">ΔX</string>
+    <string name="label_vert_delta">ΔZ</string>
+    <string name="label_span_3d">3D SPAN</string>
+    <string name="label_pitch">PITCH</string>
+    <string name="label_roll">ROLL</string>
+    <string name="label_slope">SLOPE</string>
+    <string name="label_azimuth">AZIMUTH</string>
+    <string name="label_yaw_delta">ΔYAW</string>
+    <string name="label_lens_h">LENS H</string>
+    <string name="label_est_error">EST. ERR</string>
+    <string name="label_stability_stable">STEADY</string>
+    <string name="label_stability_moderate">SETTLING</string>
+    <string name="label_stability_shaky">SHAKY</string>
+
+    <!-- Actions -->
+    <string name="action_lock_base">Lock Base</string>
+    <string name="action_lock_height">Lock Height</string>
+    <string name="action_lock_point_a">Lock Pt A</string>
+    <string name="action_lock_point_b">Lock Pt B</string>
+    <string name="action_lock_plane">Anchor Wall</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_save">Save</string>
+    <string name="action_freeze_measure">Freeze 3D</string>
+    <string name="action_freeze_reading">Freeze</string>
+    <string name="action_unfreeze_reading">Live</string>
+    <string name="action_zero_angle">Zero Δ</string>
+    <string name="action_clear_zero">Clear Δ</string>
+    <string name="action_history">Vault</string>
+    <string name="action_calibrate">Calibrate</string>
+    <string name="action_posture_guide">Posture Guide</string>
+    <string name="action_got_it">Start Measuring</string>
+    <string name="action_grant_camera">Enable Camera</string>
+    <string name="action_sensor_only_badge">SENSOR GRID</string>
+
+    <!-- Freeze & Drag Mode -->
+    <string name="freeze_title">Freeze &amp; Drag 3D</string>
+    <string name="freeze_subtitle_hw">Camera2 Intrinsics (f=%1$.1fmm · FOV %2$.0f°)</string>
+    <string name="freeze_subtitle_std">Calibrated Pinhole Model (FOV %1$.0f°)</string>
+    <string name="freeze_mode_height">Height / Vertical</string>
+    <string name="freeze_mode_ground">Ground Span</string>
+    <string name="freeze_hint_height">Drag Base (A) to ground edge &amp; Top (B) to peak — zero arm movement!</string>
+    <string name="freeze_hint_ground">Drag both A &amp; B onto ground plane points to measure 3D span</string>
+    <string name="freeze_invalid_ray">Move Point A onto ground below horizon</string>
+    <string name="freeze_retake">Retake</string>
+
+    <!-- Calibration & Settings Sheet -->
+    <string name="calib_title">Calibration &amp; Setup</string>
+    <string name="calib_tab_posture">Posture &amp; H</string>
+    <string name="calib_tab_zero">Zero Level</string>
+    <string name="calib_tab_distance">Ref Distance</string>
+    <string name="calib_tab_prefs">Prefs &amp; Lang</string>
+
+    <string name="calib_user_height_label">Your Standing Height</string>
+    <string name="calib_formula_preview">Auto Lens Height: %1$dcm × %2$.2f = %3$s</string>
+    <string name="calib_custom_height_label">Measured Lens Height (Ground to Camera)</string>
+    <string name="calib_zero_desc">Place phone flat or aim at a true level horizon mark. A 1.5s hands-off countdown runs before quiet averaging to remove sensor mounting bias.</string>
+    <string name="calib_zero_current">Current Pitch Offset: %1$+.2f°</string>
+    <string name="calib_zero_button">Calibrate Zero (1.5s Delay)</string>
+    <string name="calib_zero_done">Zero-pitch offset calibrated (%1$+.2f°)</string>
+    <string name="calib_dist_desc">Stand at an exact known distance from a floor mark, aim reticle at the mark, and tap Calibrate. Solves true lens height for your exact stance.</string>
+    <string name="calib_dist_input_label">Known Ground Distance (m)</string>
+    <string name="calib_dist_button">Solve Lens Height (1.5s Delay)</string>
+    <string name="calib_dist_done">Calibrated effective lens height: %1$s</string>
+    <string name="calib_dist_invalid">Aim down at least 3° onto the floor target</string>
+    <string name="calib_reset_button">Reset Factory Calibration</string>
+    <string name="calib_reset_done">Calibration offsets reset</string>
+    <string name="calib_badge_calibrated">CALIBRATED</string>
+    <string name="calib_badge_default">DEFAULT</string>
+
+    <string name="prefs_unit_title">Measurement Units</string>
+    <string name="prefs_unit_metric">Metric (m / cm)</string>
+    <string name="prefs_unit_imperial">Imperial (ft / in)</string>
+    <string name="prefs_shutter_title">Anti-Shake Shutter Mode</string>
+    <string name="prefs_language_title">Language (Instant Switch)</string>
+    <string name="prefs_language_system">Follow System</string>
+
+    <!-- Save Dialog & History Vault -->
+    <string name="save_dialog_title">Save Measurement</string>
+    <string name="save_field_title">Label / Target Name</string>
+    <string name="save_field_note">Field Notes (optional)</string>
+    <string name="save_default_single">Target Height</string>
+    <string name="save_default_two_pt">3D Span</string>
+    <string name="save_default_freeze">Freeze 3D Measure</string>
+    <string name="save_default_level">Angle Reading</string>
+    <string name="save_success">Saved to local vault</string>
+
+    <string name="history_title">Measurement Vault</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_height">Dist &amp; Height</string>
+    <string name="history_filter_3d">3D Span</string>
+    <string name="history_filter_level">Angles</string>
+    <string name="history_empty_title">No Measurements Yet</string>
+    <string name="history_empty_desc">Lock a distance, live height, Freeze 3D span, or angle reading to store it offline here.</string>
+    <string name="history_edit_note">Edit Note</string>
+    <string name="history_share">Share</string>
+    <string name="history_delete">Delete</string>
+    <string name="history_share_header">Vektor 3D Measurement</string>
+
+    <!-- Camera Permission & Accessibility -->
+    <string name="camera_banner_msg">Camera off — running in Pure Sensor 3D Grid mode</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_torch">Toggle flashlight</string>
+    <string name="cd_zoom">Cycle zoom</string>
+    <string name="cd_shutter_timer">Cycle anti-shake timer</string>
+    <string name="cd_shutter_button">Capture or lock point</string>
+    <string name="cd_calibrate">Open calibration and settings</string>
+    <string name="cd_posture_guide">Open posture guide</string>
+    <string name="cd_history">Open measurement vault</string>
+    <string name="cd_freeze_mode">Open Freeze and Drag 3D measurement</string>
+</resources>

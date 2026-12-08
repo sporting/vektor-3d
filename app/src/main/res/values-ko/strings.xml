@@ -1,0 +1,178 @@
+<resources>
+    <string name="app_name">Vektor 3D</string>
+    <string name="app_subtitle">3D 광학 거리측정기</string>
+
+    <!-- Modes -->
+    <string name="mode_single_point">거리·높이</string>
+    <string name="mode_two_point_3d">2점 3D</string>
+    <string name="mode_inclinometer">수평계</string>
+    <string name="submode_ground_2pt">지면 2점</string>
+    <string name="submode_facade_3d">벽면 3D</string>
+
+    <!-- Shutter Trigger Modes -->
+    <string name="shutter_auto">AUTO</string>
+    <string name="shutter_2s">2s</string>
+    <string name="shutter_3s">3s</string>
+    <string name="shutter_5s">5s</string>
+    <string name="shutter_instant">0s</string>
+    <string name="shutter_auto_desc">정지 자동 잠금 (흔들림 안정 시 측정)</string>
+    <string name="shutter_delay_desc">손떨림 방지 타이머 (%1$d초)</string>
+    <string name="shutter_instant_desc">즉시 잠금</string>
+
+    <!-- Posture Modes -->
+    <string name="posture_chest">가슴 서기</string>
+    <string name="posture_eye">눈높이 서기</string>
+    <string name="posture_seated">앉아서 측정</string>
+    <string name="posture_tripod">삼각대 / 직접</string>
+
+    <string name="posture_chest_desc">똑바로 서서 팔꿈치를 몸통에 붙이고 가슴 앞에서 자연스럽게 파지 (신장 × 0.80). 가장 안정적입니다.</string>
+    <string name="posture_eye_desc">똑바로 서서 눈높이로 파지 (신장 × 0.92). 원거리 부각을 키워 건물 측정 정확도를 높입니다.</string>
+    <string name="posture_seated_desc">바른 자세로 앉아 가슴 앞에서 파지 (신장 × 0.62). 실내 책상이나 방 측정에 적합합니다.</string>
+    <string name="posture_tripod_desc">서 있는 자세에 제한되지 않습니다. 삼각대나 테이블 등 실측 렌즈 높이를 직접 입력해 최고 정밀도를 얻으세요.</string>
+
+    <!-- Live HUD Coaching & Prompts -->
+    <string name="coach_roll_warning">기기를 수평으로 맞춰 주세요 (기울기 %1$.1f°)</string>
+    <string name="coach_aim_down">수평선 아래 대상의 지면 바닥을 조준하세요</string>
+    <string name="coach_counting_down">손을 떼고 안정 유지… %1$.1fs</string>
+    <string name="coach_waiting_steady">안정 대기 중 — 흔들림이 멈추면 자동 잠금…</string>
+    <string name="coach_sampling_quiet">무진동 다중 샘플링 중 — 움직이지 마세요</string>
+    <string name="coach_single_aim_base">[%1$s] 자세를 고정하고 대상 바닥선에 조준하세요</string>
+    <string name="coach_single_live_height">바닥 잠금(%1$s) · 손목 높이를 고정하고 렌즈를 움직여 실시간 높이 확인</string>
+    <string name="coach_single_done">측정 잠금 완료 — 저장하거나 초기화할 수 있습니다</string>
+    <string name="coach_two_ground_a">[%1$s] 지면 지점 A를 조준 후 잠금</string>
+    <string name="coach_two_ground_b">지점 A 잠금 · 발을 옮기지 말고 회전해 지점 B를 조준하세요</string>
+    <string name="coach_two_facade_ref">1단계: 벽면 바닥을 먼저 잠금해 수직 기준면을 설정하세요</string>
+    <string name="coach_two_facade_a">벽면 기준 잠금(%1$s) · 벽면 지점 A를 조준하세요</string>
+    <string name="coach_two_facade_b">지점 A 잠금 · 지점 B로 이동해 3D 거리를 계산합니다</string>
+    <string name="coach_two_done">3D 2점 거리 완료 — 저장하거나 재측정하세요</string>
+    <string name="coach_level_ready">면 정렬 또는 렌즈 조준 · 0° / 45° / 90° 에서 라임 점등</string>
+
+    <!-- Scale-Aware Error Coaching -->
+    <string name="scale_close">근거리 소물</string>
+    <string name="scale_medium">중거리 공간</string>
+    <string name="scale_far">원거리 건물</string>
+    <string name="conf_high">고정밀</string>
+    <string name="conf_acceptable">신뢰 가능</string>
+    <string name="conf_low">오차 주의</string>
+    <string name="err_tip_close_height">근거리 소물은 렌즈 높이에 민감합니다. 직접 높이 입력 또는 정지 3D 모드를 권장합니다.</string>
+    <string name="err_tip_shallow_angle">각도가 너무 평평합니다(&lt;6°). 눈높이 서기 자세나 더 가까이 이동해 오차를 줄이세요.</string>
+    <string name="err_tip_jitter">손떨림 감지: AUTO 또는 2s 타이머를 켜고 팔꿈치를 고정하세요.</string>
+    <string name="err_tip_optimal">최적의 광학 기하 — %1$s 허용 오차 범위 내입니다.</string>
+
+    <!-- HUD Labels & Telemetry -->
+    <string name="label_horiz_dist">수평거리</string>
+    <string name="label_slant_dist">사선거리</string>
+    <string name="label_height">높이</string>
+    <string name="label_live_height">실시간 H</string>
+    <string name="label_width">너비</string>
+    <string name="label_lateral">수평이동 ΔX</string>
+    <string name="label_vert_delta">높이차 ΔZ</string>
+    <string name="label_span_3d">3D 거리</string>
+    <string name="label_pitch">피치</string>
+    <string name="label_roll">롤</string>
+    <string name="label_slope">경사도</string>
+    <string name="label_azimuth">방위각</string>
+    <string name="label_yaw_delta">수평각차</string>
+    <string name="label_lens_h">렌즈 높이</string>
+    <string name="label_est_error">예상 오차</string>
+    <string name="label_stability_stable">안정됨</string>
+    <string name="label_stability_moderate">안정 중</string>
+    <string name="label_stability_shaky">흔들림</string>
+
+    <!-- Actions -->
+    <string name="action_lock_base">바닥 잠금</string>
+    <string name="action_lock_height">높이 잠금</string>
+    <string name="action_lock_point_a">지점 A 잠금</string>
+    <string name="action_lock_point_b">지점 B 잠금</string>
+    <string name="action_lock_plane">벽 기준 잠금</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_reset">재측정</string>
+    <string name="action_save">저장</string>
+    <string name="action_freeze_measure">정지 3D</string>
+    <string name="action_freeze_reading">정지</string>
+    <string name="action_unfreeze_reading">실시간</string>
+    <string name="action_zero_angle">상대 영점</string>
+    <string name="action_clear_zero">영점 해제</string>
+    <string name="action_history">기록</string>
+    <string name="action_calibrate">보정</string>
+    <string name="action_posture_guide">자세 가이드</string>
+    <string name="action_got_it">측정 시작</string>
+    <string name="action_grant_camera">카메라 켜기</string>
+    <string name="action_sensor_only_badge">센서 그리드</string>
+
+    <!-- Freeze & Drag Mode -->
+    <string name="freeze_title">단일 촬영 정지 3D 정밀측정</string>
+    <string name="freeze_subtitle_hw">Camera2 실측 내참 (f=%1$.1fmm · FOV %2$.0f°)</string>
+    <string name="freeze_subtitle_std">보정 핀홀 모델 (FOV %1$.0f°)</string>
+    <string name="freeze_mode_height">수직 높이</string>
+    <string name="freeze_mode_ground">지면 2점폭</string>
+    <string name="freeze_hint_height">바닥점 A와 꼭대기 B를 드래그해 픽셀 정렬 — 팔 움직임 오차 제로!</string>
+    <string name="freeze_hint_ground">지면 위 A, B 두 지점으로 드래그해 3D 거리를 계산하세요</string>
+    <string name="freeze_invalid_ray">지점 A를 수평선 아래 지면으로 이동하세요</string>
+    <string name="freeze_retake">다시 촬영</string>
+
+    <!-- Calibration & Settings Sheet -->
+    <string name="calib_title">정밀 보정 및 설정</string>
+    <string name="calib_tab_posture">자세·높이</string>
+    <string name="calib_tab_zero">수평 영점</string>
+    <string name="calib_tab_distance">기준거리 보정</string>
+    <string name="calib_tab_prefs">단위·언어</string>
+
+    <string name="calib_user_height_label">신장 (서 있을 때)</string>
+    <string name="calib_formula_preview">자동 렌즈 높이: %1$dcm × %2$.2f = %3$s</string>
+    <string name="calib_custom_height_label">실측 렌즈 높이 (지면~후면 카메라)</string>
+    <string name="calib_zero_desc">수평면에 두거나 수평 기준선을 조준하세요. 1.5초 카운트다운 후 무진동 평균 샘플링으로 센서 장착 오차를 보정합니다.</string>
+    <string name="calib_zero_current">현재 피치 영점 오프셋: %1$+.2f°</string>
+    <string name="calib_zero_button">수평 영점 보정 (1.5초 지연)</string>
+    <string name="calib_zero_done">수평 영점 보정 완료 (%1$+.2f°)</string>
+    <string name="calib_dist_desc">정확히 아는 거리(예: 2.00m)에서 바닥 표식을 조준하고 보정하면 현재 자세의 실제 유효 렌즈 높이를 역산합니다.</string>
+    <string name="calib_dist_input_label">알고 있는 수평 거리 (m)</string>
+    <string name="calib_dist_button">렌즈 높이 역산 (1.5초 지연)</string>
+    <string name="calib_dist_done">유효 렌즈 높이 보정됨: %1$s</string>
+    <string name="calib_dist_invalid">바닥 표식을 향해 최소 3° 이상 아래로 조준하세요</string>
+    <string name="calib_reset_button">공장 보정값으로 초기화</string>
+    <string name="calib_reset_done">모든 보정 오프셋이 초기화되었습니다</string>
+    <string name="calib_badge_calibrated">보정됨</string>
+    <string name="calib_badge_default">기본 모델</string>
+
+    <string name="prefs_unit_title">측정 단위</string>
+    <string name="prefs_unit_metric">미터법 (m / cm)</string>
+    <string name="prefs_unit_imperial">야드파운드법 (ft / in)</string>
+    <string name="prefs_shutter_title">손떨림 방지 셔터 모드</string>
+    <string name="prefs_language_title">언어 (재시작 없이 즉시 전환)</string>
+    <string name="prefs_language_system">시스템 언어 따르기</string>
+
+    <!-- Save Dialog & History Vault -->
+    <string name="save_dialog_title">측정 기록 저장</string>
+    <string name="save_field_title">라벨 / 대상 이름</string>
+    <string name="save_field_note">현장 메모 (선택)</string>
+    <string name="save_default_single">거리 및 높이</string>
+    <string name="save_default_two_pt">2점 3D 거리</string>
+    <string name="save_default_freeze">정지 3D 정밀측정</string>
+    <string name="save_default_level">각도 및 경사</string>
+    <string name="save_success">기기에 오프라인 저장되었습니다</string>
+
+    <string name="history_title">로컬 측정 보관함</string>
+    <string name="history_filter_all">전체</string>
+    <string name="history_filter_height">거리·높이</string>
+    <string name="history_filter_3d">3D 거리</string>
+    <string name="history_filter_level">각도</string>
+    <string name="history_empty_title">저장된 측정 기록이 없습니다</string>
+    <string name="history_empty_desc">거리, 실시간 높이, 정지 3D 거리 또는 각도를 저장해 오프라인으로 관리하세요.</string>
+    <string name="history_edit_note">메모 편집</string>
+    <string name="history_share">공유</string>
+    <string name="history_delete">삭제</string>
+    <string name="history_share_header">Vektor 3D 측정 기록</string>
+
+    <!-- Camera Permission & Accessibility -->
+    <string name="camera_banner_msg">카메라 꺼짐 — 순수 센서 3D 그리드 모드로 실행 중</string>
+    <string name="cd_back">뒤로</string>
+    <string name="cd_torch">플래시 전환</string>
+    <string name="cd_zoom">줌 배율 전환</string>
+    <string name="cd_shutter_timer">손떨림 타이머 전환</string>
+    <string name="cd_shutter_button">지점 잠금 또는 촬영</string>
+    <string name="cd_calibrate">보정 및 설정 열기</string>
+    <string name="cd_posture_guide">자세 가이드 열기</string>
+    <string name="cd_history">측정 기록 열기</string>
+    <string name="cd_freeze_mode">정지 3D 정밀측정 열기</string>
+</resources>

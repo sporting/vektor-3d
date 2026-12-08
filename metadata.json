@@ -1,0 +1,6 @@
+{
+  "name": "Vektor 3D",
+  "description": "Precision ad-free 3D optical rangefinder with sensor fusion, live height tracking, Freeze & Drag pinhole projection, posture coaching, and 5-language support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

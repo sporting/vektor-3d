@@ -1,0 +1,178 @@
+<resources>
+    <string name="app_name">Vektor 3D</string>
+    <string name="app_subtitle">三維光學測距儀</string>
+
+    <!-- Modes -->
+    <string name="mode_single_point">測距追高</string>
+    <string name="mode_two_point_3d">兩點 3D</string>
+    <string name="mode_inclinometer">水平儀</string>
+    <string name="submode_ground_2pt">地面兩點</string>
+    <string name="submode_facade_3d">立面 3D</string>
+
+    <!-- Shutter Trigger Modes -->
+    <string name="shutter_auto">AUTO</string>
+    <string name="shutter_2s">2s</string>
+    <string name="shutter_3s">3s</string>
+    <string name="shutter_5s">5s</string>
+    <string name="shutter_instant">0s</string>
+    <string name="shutter_auto_desc">靜止自動鎖定（離手回穩即拍）</string>
+    <string name="shutter_delay_desc">防手震倒數鎖定（%1$d 秒）</string>
+    <string name="shutter_instant_desc">即時直接鎖定</string>
+
+    <!-- Posture Modes -->
+    <string name="posture_chest">胸前站姿</string>
+    <string name="posture_eye">眼平站姿</string>
+    <string name="posture_seated">坐姿量測</string>
+    <string name="posture_tripod">腳架 / 自訂</string>
+
+    <string name="posture_chest_desc">雙腳站直與肩同寬，手肘輕貼肋骨防抖，手機自然持於胸口前方（身高 × 0.80）。最穩且適合多數日常量測。</string>
+    <string name="posture_eye_desc">雙腳站直，將手機舉至與眼睛視線齊平（身高 × 0.92）。可加大遠距俯角，顯著提升建築與遠物精度。</string>
+    <string name="posture_seated_desc">坐姿端正，雙手穩持於胸前／視線前方（身高 × 0.62），適合室內桌面與房間丈量。</string>
+    <string name="posture_tripod_desc">不受限站姿！直接輸入捲尺量得的實際鏡頭離地高度（三腳架、桌面或矮牆），可獲最高精密精度。</string>
+
+    <!-- Live HUD Coaching & Prompts -->
+    <string name="coach_roll_warning">請扶正手機保持水平（側傾 %1$.1f°）</string>
+    <string name="coach_aim_down">請向下瞄準目標與地面交界處</string>
+    <string name="coach_counting_down">請離手穩定持機… %1$.1fs</string>
+    <string name="coach_waiting_steady">請穩住手機 — 偵測靜止後自動靜默鎖定…</string>
+    <string name="coach_sampling_quiet">靜默多幀採樣中 — 請勿移動</string>
+    <string name="coach_single_aim_base">【%1$s】站直持穩，將準星對準目標地面底緣</string>
+    <string name="coach_single_live_height">已鎖底距 %1$s · 保持手腕高度不動，移動準星即時追高</string>
+    <string name="coach_single_done">量測已鎖定 — 可直接儲存或重新量測</string>
+    <string name="coach_two_ground_a">【%1$s】瞄準地面起點 A 並按下鎖定</string>
+    <string name="coach_two_ground_b">已鎖定點 A · 原地旋轉（勿移動腳步）瞄準點 B</string>
+    <string name="coach_two_facade_ref">步驟 1：先瞄準牆面與地面交界，建立垂直基準面</string>
+    <string name="coach_two_facade_a">牆面基準已鎖（%1$s）· 瞄準牆上點 A</string>
+    <string name="coach_two_facade_b">已鎖定點 A · 移動準星至點 B 計算 3D 跨距</string>
+    <string name="coach_two_done">兩點 3D 跨距已完成 — 可儲存或重測</string>
+    <string name="coach_level_ready">貼合平面或鏡頭瞄準 · 接近 0° / 45° / 90° 亮起萊姆提示</string>
+
+    <!-- Scale-Aware Error Coaching -->
+    <string name="scale_close">近距小物</string>
+    <string name="scale_medium">中距空間</string>
+    <string name="scale_far">遠距建物</string>
+    <string name="conf_high">高精度</string>
+    <string name="conf_acceptable">誤差可靠</string>
+    <string name="conf_low">誤差偏大</string>
+    <string name="err_tip_close_height">近距小物對鏡頭高度敏感：改用「腳架/自訂高」或「定格精量」可收斂至 ±1–2 cm。</string>
+    <string name="err_tip_shallow_angle">俯角偏平（&lt;6°）：建議改用「眼平站姿」或移近數步以大幅縮小誤差。</string>
+    <string name="err_tip_jitter">偵測到手部微晃：建議開啟 AUTO 或 2s 防手震計時並夾緊手肘。</string>
+    <string name="err_tip_optimal">處於理想光學幾何區間 — 精度符合「%1$s」實務需求。</string>
+
+    <!-- HUD Labels & Telemetry -->
+    <string name="label_horiz_dist">水平距</string>
+    <string name="label_slant_dist">斜距</string>
+    <string name="label_height">高度</string>
+    <string name="label_live_height">即時高度</string>
+    <string name="label_width">寬度</string>
+    <string name="label_lateral">橫移 ΔX</string>
+    <string name="label_vert_delta">高差 ΔZ</string>
+    <string name="label_span_3d">3D 跨距</string>
+    <string name="label_pitch">俯仰角</string>
+    <string name="label_roll">滾轉角</string>
+    <string name="label_slope">坡度</string>
+    <string name="label_azimuth">方位角</string>
+    <string name="label_yaw_delta">水平夾角</string>
+    <string name="label_lens_h">鏡頭高</string>
+    <string name="label_est_error">預估誤差</string>
+    <string name="label_stability_stable">已穩定</string>
+    <string name="label_stability_moderate">回穩中</string>
+    <string name="label_stability_shaky">晃動</string>
+
+    <!-- Actions -->
+    <string name="action_lock_base">鎖定底點</string>
+    <string name="action_lock_height">鎖定高度</string>
+    <string name="action_lock_point_a">鎖定點 A</string>
+    <string name="action_lock_point_b">鎖定點 B</string>
+    <string name="action_lock_plane">鎖定牆距</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_reset">重測</string>
+    <string name="action_save">儲存</string>
+    <string name="action_freeze_measure">定格精量</string>
+    <string name="action_freeze_reading">凍結</string>
+    <string name="action_unfreeze_reading">即時</string>
+    <string name="action_zero_angle">相對歸零</string>
+    <string name="action_clear_zero">取消歸零</string>
+    <string name="action_history">紀錄</string>
+    <string name="action_calibrate">校正</string>
+    <string name="action_posture_guide">姿勢引導</string>
+    <string name="action_got_it">開始量測</string>
+    <string name="action_grant_camera">開啟相機</string>
+    <string name="action_sensor_only_badge">純感測格線</string>
+
+    <!-- Freeze & Drag Mode -->
+    <string name="freeze_title">單拍定格 3D 精量</string>
+    <string name="freeze_subtitle_hw">Camera2 實體內參（焦距 %1$.1fmm · 視角 %2$.0f°）</string>
+    <string name="freeze_subtitle_std">校準針孔光學模型（視角 %1$.0f°）</string>
+    <string name="freeze_mode_height">垂直高度</string>
+    <string name="freeze_mode_ground">地面寬距</string>
+    <string name="freeze_hint_height">拖曳底點 A 對齊地面邊緣、頂點 B 對齊頂端 — 零手臂位移誤差！</string>
+    <string name="freeze_hint_ground">將 A、B 兩點拖曳至地面目標位置，即時解算 3D 距離</string>
+    <string name="freeze_invalid_ray">請將點 A 拖曳至地平線以下之地面位置</string>
+    <string name="freeze_retake">重新定格</string>
+
+    <!-- Calibration & Settings Sheet -->
+    <string name="calib_title">精度校正與設定</string>
+    <string name="calib_tab_posture">姿勢與高度</string>
+    <string name="calib_tab_zero">水平歸零</string>
+    <string name="calib_tab_distance">已知距反校</string>
+    <string name="calib_tab_prefs">偏好與語系</string>
+
+    <string name="calib_user_height_label">個人站立身高</string>
+    <string name="calib_formula_preview">自動換算鏡頭高：%1$dcm × %2$.2f = %3$s</string>
+    <string name="calib_custom_height_label">實測鏡頭離地高度（地面至後鏡頭）</string>
+    <string name="calib_zero_desc">將手機平放水平面或瞄準水平基準線，點擊後先倒數 1.5 秒讓手指離開，再靜默取多幀均值以消除硬體安裝偏角。</string>
+    <string name="calib_zero_current">目前俯仰零點補償：%1$+.2f°</string>
+    <string name="calib_zero_button">採樣水平歸零（1.5s 防手震）</string>
+    <string name="calib_zero_done">已完成水平零點校正（%1$+.2f°）</string>
+    <string name="calib_dist_desc">站在已知精確距離處（例如 2.00 m）瞄準地面記號並點擊反校，系統將倒數離手後直接反推出您當下姿勢最精準的有效鏡頭高度。</string>
+    <string name="calib_dist_input_label">已知地面水平距離（公尺）</string>
+    <string name="calib_dist_button">反推有效鏡頭高度（1.5s 防手震）</string>
+    <string name="calib_dist_done">已反校有效鏡頭高度：%1$s</string>
+    <string name="calib_dist_invalid">請向下瞄準地面記號至少 3° 以上</string>
+    <string name="calib_reset_button">恢復原廠校正預設值</string>
+    <string name="calib_reset_done">已重設所有校正補償值</string>
+    <string name="calib_badge_calibrated">已精準校正</string>
+    <string name="calib_badge_default">預設模型</string>
+
+    <string name="prefs_unit_title">量測單位</string>
+    <string name="prefs_unit_metric">公制（公尺 / 公分）</string>
+    <string name="prefs_unit_imperial">英制（英尺 / 英寸）</string>
+    <string name="prefs_shutter_title">防手震快門模式</string>
+    <string name="prefs_language_title">介面語言（免重啟即時切換）</string>
+    <string name="prefs_language_system">跟隨系統語言</string>
+
+    <!-- Save Dialog & History Vault -->
+    <string name="save_dialog_title">儲存量測紀錄</string>
+    <string name="save_field_title">量測名稱 / 目標物</string>
+    <string name="save_field_note">現場備註（選填）</string>
+    <string name="save_default_single">目標距離與高度</string>
+    <string name="save_default_two_pt">兩點 3D 跨距</string>
+    <string name="save_default_freeze">定格 3D 精量</string>
+    <string name="save_default_level">角度與坡度</string>
+    <string name="save_success">已離線保存至本機紀錄</string>
+
+    <string name="history_title">本機量測紀錄</string>
+    <string name="history_filter_all">全部</string>
+    <string name="history_filter_height">測距追高</string>
+    <string name="history_filter_3d">3D 跨距</string>
+    <string name="history_filter_level">角度</string>
+    <string name="history_empty_title">尚無量測紀錄</string>
+    <string name="history_empty_desc">鎖定距離、即時高度、定格 3D 尺寸或角度後，點擊儲存即可於本機離線保留。</string>
+    <string name="history_edit_note">編輯備註</string>
+    <string name="history_share">分享</string>
+    <string name="history_delete">刪除</string>
+    <string name="history_share_header">Vektor 3D 三維測距紀錄</string>
+
+    <!-- Camera Permission & Accessibility -->
+    <string name="camera_banner_msg">未開啟相機 — 目前以純感測器 3D 格線模式運作</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_torch">切換補光燈</string>
+    <string name="cd_zoom">切換變焦倍率</string>
+    <string name="cd_shutter_timer">切換防手震快門計時</string>
+    <string name="cd_shutter_button">鎖定或拍攝點位</string>
+    <string name="cd_calibrate">開啟校正與設定</string>
+    <string name="cd_posture_guide">檢視姿勢引導圖解</string>
+    <string name="cd_history">開啟本機量測紀錄</string>
+    <string name="cd_freeze_mode">開啟單拍定格 3D 精量</string>
+</resources>

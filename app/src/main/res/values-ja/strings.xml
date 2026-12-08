@@ -1,0 +1,178 @@
+<resources>
+    <string name="app_name">Vektor 3D</string>
+    <string name="app_subtitle">3D 光学距離計</string>
+
+    <!-- Modes -->
+    <string name="mode_single_point">距離・高さ</string>
+    <string name="mode_two_point_3d">2点 3D</string>
+    <string name="mode_inclinometer">水準器</string>
+    <string name="submode_ground_2pt">地面 2点</string>
+    <string name="submode_facade_3d">壁面 3D</string>
+
+    <!-- Shutter Trigger Modes -->
+    <string name="shutter_auto">AUTO</string>
+    <string name="shutter_2s">2s</string>
+    <string name="shutter_3s">3s</string>
+    <string name="shutter_5s">5s</string>
+    <string name="shutter_instant">0s</string>
+    <string name="shutter_auto_desc">静止自動ロック（手ブレ収束時に計測）</string>
+    <string name="shutter_delay_desc">手ブレ防止タイマー（%1$d秒）</string>
+    <string name="shutter_instant_desc">即時ロック</string>
+
+    <!-- Posture Modes -->
+    <string name="posture_chest">胸元立ち</string>
+    <string name="posture_eye">目線立ち</string>
+    <string name="posture_seated">座位計測</string>
+    <string name="posture_tripod">三脚 / 手動</string>
+
+    <string name="posture_chest_desc">まっすぐ立ち、肘を体側に添えて胸の前で保持（身長 × 0.80）。手ブレしにくく日常計測に最適。</string>
+    <string name="posture_eye_desc">まっすぐ立ち、目の高さで保持（身長 × 0.92）。遠距離の俯角が大きくなり建物計測の精度が向上します。</string>
+    <string name="posture_seated_desc">姿勢を正して座り、胸の前で保持（身長 × 0.62）。室内の机や家具の計測に便利です。</string>
+    <string name="posture_tripod_desc">立ち姿勢に限定されません。三脚や台の上など、実測したレンズ高を直接入力して最高精度を実現します。</string>
+
+    <!-- Live HUD Coaching & Prompts -->
+    <string name="coach_roll_warning">端末を水平に保ってください（傾き %1$.1f°）</string>
+    <string name="coach_aim_down">水平線より下の地面ターゲット底辺に向けてください</string>
+    <string name="coach_counting_down">指を離して静止してください… %1$.1fs</string>
+    <string name="coach_waiting_steady">静止待機中 — 手ブレが収まると自動ロックします…</string>
+    <string name="coach_sampling_quiet">静音サンプリング中 — 動かさないでください</string>
+    <string name="coach_single_aim_base">【%1$s】姿勢を正し、対象の地面底辺に照準を合わせてください</string>
+    <string name="coach_single_live_height">底点ロック(%1$s) · 手首の高さを固定し、カメラを動かして高さをリアルタイム計測</string>
+    <string name="coach_single_done">計測ロック完了 — 保存またはリセットできます</string>
+    <string name="coach_two_ground_a">【%1$s】地面の点Aに照準を合わせてロック</string>
+    <string name="coach_two_ground_b">点Aロック済 · 足を動かさず回転して点Bを狙ってください</string>
+    <string name="coach_two_facade_ref">手順1：壁面の地面底辺をロックし基準垂直面を設定</string>
+    <string name="coach_two_facade_a">壁面基準ロック(%1$s) · 壁面上の点Aを狙ってください</string>
+    <string name="coach_two_facade_b">点Aロック済 · 点Bへ移動して3D距離を算出</string>
+    <string name="coach_two_done">3D 2点距離ロック完了 — 保存またはリセットできます</string>
+    <string name="coach_level_ready">端面や照準で傾斜計測 · 0° / 45° / 90° でライム点灯</string>
+
+    <!-- Scale-Aware Error Coaching -->
+    <string name="scale_close">近距離・小物</string>
+    <string name="scale_medium">中距離・室内</string>
+    <string name="scale_far">遠距離・建物</string>
+    <string name="conf_high">高精度</string>
+    <string name="conf_acceptable">実用範囲</string>
+    <string name="conf_low">誤差注意</string>
+    <string name="err_tip_close_height">近距離はレンズ高の影響が大：手動高さ入力またはフリーズ精密計測を推奨。</string>
+    <string name="err_tip_shallow_angle">俯角が浅すぎます(&lt;6°)：目線立ちに切替えるか数歩近づくと誤差が激減します。</string>
+    <string name="err_tip_jitter">手ブレを検出：AUTO または 2s タイマーを使い肘を固定してください。</string>
+    <string name="err_tip_optimal">最適な光学ジオメトリ — %1$s の許容誤差内です。</string>
+
+    <!-- HUD Labels & Telemetry -->
+    <string name="label_horiz_dist">水平距離</string>
+    <string name="label_slant_dist">斜距離</string>
+    <string name="label_height">高さ</string>
+    <string name="label_live_height">ライブ高</string>
+    <string name="label_width">幅</string>
+    <string name="label_lateral">横ずれ ΔX</string>
+    <string name="label_vert_delta">高低差 ΔZ</string>
+    <string name="label_span_3d">3D 距離</string>
+    <string name="label_pitch">ピッチ</string>
+    <string name="label_roll">ロール</string>
+    <string name="label_slope">勾配</string>
+    <string name="label_azimuth">方位角</string>
+    <string name="label_yaw_delta">水平角差</string>
+    <string name="label_lens_h">レンズ高</string>
+    <string name="label_est_error">推定誤差</string>
+    <string name="label_stability_stable">安定</string>
+    <string name="label_stability_moderate">収束中</string>
+    <string name="label_stability_shaky">ブレ</string>
+
+    <!-- Actions -->
+    <string name="action_lock_base">底点ロック</string>
+    <string name="action_lock_height">高さロック</string>
+    <string name="action_lock_point_a">点Aロック</string>
+    <string name="action_lock_point_b">点Bロック</string>
+    <string name="action_lock_plane">壁基準ロック</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_reset">リセット</string>
+    <string name="action_save">保存</string>
+    <string name="action_freeze_measure">静止画 3D</string>
+    <string name="action_freeze_reading">一時停止</string>
+    <string name="action_unfreeze_reading">ライブ</string>
+    <string name="action_zero_angle">相対ゼロ</string>
+    <string name="action_clear_zero">ゼロ解除</string>
+    <string name="action_history">履歴</string>
+    <string name="action_calibrate">校正</string>
+    <string name="action_posture_guide">姿勢ガイド</string>
+    <string name="action_got_it">計測を開始</string>
+    <string name="action_grant_camera">カメラ許可</string>
+    <string name="action_sensor_only_badge">センサーグリッド</string>
+
+    <!-- Freeze & Drag Mode -->
+    <string name="freeze_title">静止画ドラッグ 3D 精密計測</string>
+    <string name="freeze_subtitle_hw">Camera2 内部パラメータ (f=%1$.1fmm · FOV %2$.0f°)</string>
+    <string name="freeze_subtitle_std">校正ピンホールモデル (FOV %1$.0f°)</string>
+    <string name="freeze_mode_height">垂直高さ</string>
+    <string name="freeze_mode_ground">地面2点幅</string>
+    <string name="freeze_hint_height">底点Aを地面端、頂点Bを頂上へドラッグ — 腕ブレ・ドリフトゼロ！</string>
+    <string name="freeze_hint_ground">点A・Bを地面上の2点へドラッグして3D距離を算出</string>
+    <string name="freeze_invalid_ray">点Aを水平線より下の地面へ移動してください</string>
+    <string name="freeze_retake">再撮影</string>
+
+    <!-- Calibration & Settings Sheet -->
+    <string name="calib_title">精度校正と設定</string>
+    <string name="calib_tab_posture">姿勢・高さ</string>
+    <string name="calib_tab_zero">水平ゼロ</string>
+    <string name="calib_tab_distance">既知距離校正</string>
+    <string name="calib_tab_prefs">単位・言語</string>
+
+    <string name="calib_user_height_label">身長（立位）</string>
+    <string name="calib_formula_preview">自動レンズ高: %1$dcm × %2$.2f = %3$s</string>
+    <string name="calib_custom_height_label">実測レンズ高（地面〜背面カメラ）</string>
+    <string name="calib_zero_desc">水平面に置くか水平基準を狙って実行。1.5秒の離手カウントダウン後に静音平均化し、センサー取付誤差を補正します。</string>
+    <string name="calib_zero_current">現在のピッチ補正: %1$+.2f°</string>
+    <string name="calib_zero_button">水平ゼロ校正（1.5秒遅延）</string>
+    <string name="calib_zero_done">水平ゼロ点を校正しました（%1$+.2f°）</string>
+    <string name="calib_dist_desc">既知の正確な距離（例: 2.00m）から床の印を狙って校正。あなたの姿勢に最適な有効レンズ高を逆算します。</string>
+    <string name="calib_dist_input_label">既知の水平距離 (m)</string>
+    <string name="calib_dist_button">レンズ高を逆算（1.5秒遅延）</string>
+    <string name="calib_dist_done">有効レンズ高を校正しました: %1$s</string>
+    <string name="calib_dist_invalid">床の印に向けて下向き3°以上傾けてください</string>
+    <string name="calib_reset_button">校正値を初期設定に戻す</string>
+    <string name="calib_reset_done">校正オフセットをリセットしました</string>
+    <string name="calib_badge_calibrated">校正済</string>
+    <string name="calib_badge_default">標準値</string>
+
+    <string name="prefs_unit_title">単位系</string>
+    <string name="prefs_unit_metric">メートル法 (m / cm)</string>
+    <string name="prefs_unit_imperial">ヤード・ポンド法 (ft / in)</string>
+    <string name="prefs_shutter_title">手ブレ防止シャッター</string>
+    <string name="prefs_language_title">表示言語（即時切替）</string>
+    <string name="prefs_language_system">システム言語に従う</string>
+
+    <!-- Save Dialog & History Vault -->
+    <string name="save_dialog_title">計測結果を保存</string>
+    <string name="save_field_title">タイトル / 対象名</string>
+    <string name="save_field_note">メモ（任意）</string>
+    <string name="save_default_single">距離・高さ計測</string>
+    <string name="save_default_two_pt">2点 3D 距離</string>
+    <string name="save_default_freeze">静止画 3D 計測</string>
+    <string name="save_default_level">角度・勾配</string>
+    <string name="save_success">端末にオフライン保存しました</string>
+
+    <string name="history_title">ローカル計測履歴</string>
+    <string name="history_filter_all">すべて</string>
+    <string name="history_filter_height">距離・高さ</string>
+    <string name="history_filter_3d">3D 距離</string>
+    <string name="history_filter_level">角度</string>
+    <string name="history_empty_title">履歴はまだありません</string>
+    <string name="history_empty_desc">距離、ライブ高さ、静止画3D、角度を保存するとオフラインで一覧管理できます。</string>
+    <string name="history_edit_note">メモ編集</string>
+    <string name="history_share">共有</string>
+    <string name="history_delete">削除</string>
+    <string name="history_share_header">Vektor 3D 計測データ</string>
+
+    <!-- Camera Permission & Accessibility -->
+    <string name="camera_banner_msg">カメラ未許可 — センサー3Dグリッドモードで動作中</string>
+    <string name="cd_back">戻る</string>
+    <string name="cd_torch">ライト切替</string>
+    <string name="cd_zoom">ズーム切替</string>
+    <string name="cd_shutter_timer">手ブレタイマー切替</string>
+    <string name="cd_shutter_button">ポイントをロック</string>
+    <string name="cd_calibrate">校正と設定を開く</string>
+    <string name="cd_posture_guide">姿勢ガイドを開く</string>
+    <string name="cd_history">計測履歴を開く</string>
+    <string name="cd_freeze_mode">静止画3D計測を開く</string>
+</resources>
